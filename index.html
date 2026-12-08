@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NotaFlow Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #070911;
+      --bg-surface: rgba(17, 22, 37, 0.72);
+      --bg-surface-hover: rgba(24, 31, 52, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+
+      /* Colores temáticos por app */
+      --piano-primary: #a855f7;
+      --piano-secondary: #ec4899;
+      --piano-glow: rgba(168, 85, 247, 0.35);
+
+      --games-primary: #10b981;
+      --games-secondary: #06b6d4;
+      --games-glow: rgba(16, 185, 129, 0.35);
+
+      --tools-primary: #f59e0b;
+      --tools-secondary: #f97316;
+      --tools-glow: rgba(245, 158, 11, 0.35);
+
+      --code-primary: #38bdf8;
+      --code-secondary: #6366f1;
+      --code-glow: rgba(56, 189, 248, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3rem 1.25rem;
+    }
+
+    /* Fondo ambiental con orbes de color */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 20% 85%, rgba(16, 185, 129, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.12), transparent 45%),
+        var(--bg-base);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    /* Cabecera */
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fadeDown 0.6s ease-out both;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      margin-bottom: 1rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a855f7, #38bdf8);
+      box-shadow: 0 0 10px #a855f7;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      background: linear-gradient(135deg, #ffffff 10%, #cbd5e1 55%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Grid de tarjetas */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 720px) {
+      .hub-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tarjeta base */
+    .app-card {
+      --accent-1: #a855f7;
+      --accent-2: #ec4899;
+      --accent-glow: rgba(168, 85, 247, 0.35);
+
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 1.75rem;
+      border-radius: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(18px);
+      text-decoration: none;
+      color: var(--text-main);
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  background 0.28s ease,
+                  box-shadow 0.28s ease;
+      animation: fadeUp 0.65s ease-out both;
+    }
+
+    .app-card:nth-child(1) { animation-delay: 0.08s; }
+    .app-card:nth-child(2) { animation-delay: 0.16s; }
+    .app-card:nth-child(3) { animation-delay: 0.24s; }
+    .app-card:nth-child(4) { animation-delay: 0.32s; }
+
+    /* Halo superior de cada tarjeta */
+    .app-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 0%),
+        color-mix(in srgb, var(--accent-1) 18%, transparent),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    /* Barra de acento superior */
+    .app-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      opacity: 0.75;
+      transition: opacity 0.28s ease, height 0.28s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-6px);
+      background: var(--bg-surface-hover);
+      border-color: color-mix(in srgb, var(--accent-1) 55%, transparent);
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65),
+                  0 0 32px -6px var(--accent-glow);
+    }
+
+    .app-card:hover::before {
+      opacity: 1;
+    }
+
+    .app-card:hover::after {
+      opacity: 1;
+      height: 4px;
+    }
+
+    /* Temas individuales */
+    .card-piano {
+      --accent-1: var(--piano-primary);
+      --accent-2: var(--piano-secondary);
+      --accent-glow: var(--piano-glow);
+    }
+
+    .card-games {
+      --accent-1: var(--games-primary);
+      --accent-2: var(--games-secondary);
+      --accent-glow: var(--games-glow);
+    }
+
+    .card-tools {
+      --accent-1: var(--tools-primary);
+      --accent-2: var(--tools-secondary);
+      --accent-glow: var(--tools-glow);
+    }
+
+    .card-code {
+      --accent-1: var(--code-primary);
+      --accent-2: var(--code-secondary);
+      --accent-glow: var(--code-glow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg,
+        color-mix(in srgb, var(--accent-1) 24%, transparent),
+        color-mix(in srgb, var(--accent-2) 16%, transparent)
+      );
+      border: 1px solid color-mix(in srgb, var(--accent-1) 40%, transparent);
+      color: #fff;
+      box-shadow: 0 8px 20px -6px var(--accent-glow);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .app-card:hover .icon-box {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .url-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: color-mix(in srgb, var(--accent-1) 75%, #ffffff);
+      background: color-mix(in srgb, var(--accent-1) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent-1) 28%, transparent);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card-content h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-content p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    /* Botón de acción dentro de cada tarjeta */
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.85rem 1.15rem;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 10px 24px -8px var(--accent-glow);
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .app-card:hover .card-cta {
+      filter: brightness(1.08);
+    }
+
+    .cta-arrow {
+      display: inline-flex;
+      transition: transform 0.25s ease;
+    }
+
+    .app-card:hover .cta-arrow {
+      transform: translateX(4px);
+    }
+
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.85rem;
+      animation: fadeUp 0.8s ease-out both;
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <main class="container">
+    <header>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Centro de aplicaciones
+      </div>
+      <h1>NotaFlow Hub</h1>
+      <p class="subtitle">
+        Elige un módulo para abrirlo al instante. Cada espacio mantiene su propia identidad visual y temática.
+      </p>
+    </header>
+
+    <section class="hub-grid" aria-label="Aplicaciones de NotaFlow">
+      <!-- PIANO -->
+      <a class="app-card card-piano" href="https://notaflow.github.io/Piano/" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <span class="url-pill">notaflow.github.io/Piano/</span>
+          </div>
+          <div class="card-content" style="margin-top: 1.25rem;">
+            <h2>Piano</h2>
+            <p>Explora notas, acordes y melodías en un entorno musical con estética violeta y neón.</p>
+          </div>
+        </div>
+        <span class="card-cta">
+          <span>Abrir Piano</span>
+          <span class="cta-arrow" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </span>
+        </span>
+      </a>
+
+      <!-- GAMES -->
+      <a class="app-card card-games" href="https://notaflow.github.io/games/" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="12" x2="10" y2="12"/>
+                <line x1="8" y1="10" x2="8" y2="14"/>
+                <line x1="15" y1="13" x2="15.01" y2="13"/>
+                <line x1="18" y1="11" x2="18.01" y2="11"/>
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+              </svg>
+            </div>
+            <span class="url-pill">notaflow.github.io/games/</span>
+          </div>
+          <div class="card-content" style="margin-top: 1.25rem;">
+            <h2>Games</h2>
+            <p>Salta directo a tus minijuegos y retos interactivos con un estilo verde esmeralda vibrante.</p>
+          </div>
+        </div>
+        <span class="card-cta">
+          <span>Ir a Games</span>
+          <span class="cta-arrow" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </span>
+        </span>
+      </a>
+
+      <!-- TOOLS -->
+      <a class="app-card card-tools" href="https://notaflow.github.io/tools/" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+            </div>
+            <span class="url-pill">notaflow.github.io/tools/</span>
+          </div>
+          <div class="card-content" style="margin-top: 1.25rem;">
+            <h2>Tools</h2>
+            <p>Utilidades rápidas y prácticas para el día a día, destacadas en tonos ámbar y naranja.</p>
+          </div>
+        </div>
+        <span class="card-cta">
+          <span>Abrir Tools</span>
+          <span class="cta-arrow" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </span>
+        </span>
+      </a>
+
+      <!-- CODE -->
+      <a class="app-card card-code" href="https://notaflow.github.io/code/" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"/>
+                <polyline points="8 6 2 12 8 18"/>
+              </svg>
+            </div>
+            <span class="url-pill">notaflow.github.io/code/</span>
+          </div>
+          <div class="card-content" style="margin-top: 1.25rem;">
+            <h2>Code</h2>
+            <p>Espacio de código, pruebas y desarrollo con estética cian y azul eléctrico.</p>
+          </div>
+        </div>
+        <span class="card-cta">
+          <span>Entrar a Code</span>
+          <span class="cta-arrow" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </span>
+        </span>
+      </a>
+    </section>
+
+    <footer>
+      NotaFlow Hub · Acceso directo a todas tus apps
+    </footer>
+  </main>
+
+  <script>
+    // Efecto de luz reactiva al mover el ratón sobre cada tarjeta
+    document.querySelectorAll('.app-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+      });
+    });
+  </script>
+</body>
+</html>
